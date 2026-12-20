@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VANGUARD // PIPELINE — Selection Readiness Tracker</title>
+  <style>
+    :root {
+      --bg: #090b0a;
+      --panel: #111513;
+      --panel-border: #232b26;
+      --text: #e2e8e4;
+      --muted: #7b8a80;
+      --accent: #4ade80;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      max-width: 720px;
+      margin-inline: auto;
+    }
+
+    /* Tactical Header */
+    .header {
+      border: 1px solid var(--panel-border);
+      background: var(--panel);
+      padding: 16px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .classification {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    h1 {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      letter-spacing: 0.05em;
+      margin: 0 0 6px;
+      color: #fff;
+    }
+
+    .sub {
+      font-family: var(--font-mono);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--panel-border);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #1a211d;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Benchmark Grid */
+    .bench-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+    }
+
+    .bench-item {
+      background: #0c0f0d;
+      border: 1px solid var(--panel-border);
+      padding: 8px 10px;
+      border-radius: 4px;
+    }
+
+    .bench-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .bench-target {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .bench-input {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid #2e3832;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      padding: 5px 7px;
+      border-radius: 3px;
+    }
+
+    .bench-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Daily Schedule */
+    .day {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+
+    label {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 6px 0;
+      font-size: 0.93rem;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+      margin-bottom: 24px;
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 8px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-reset:hover {
+      background: rgba(239, 68, 68, 0.12);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="classification">
+      <span>// OPORD: SELECTION PREP</span>
+      <span id="status-tag">STATUS: ACTIVE</span>
+    </div>
+    <h1>VANGUARD // PIPELINE</h1>
+    <div class="sub">11B + OPTION 40 → 75TH RANGER REGT → SFAS → SAC</div>
+
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span>WEEKLY CYCLE COMPLETION</span>
+        <span id="progress-text">0% (0/14)</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Benchmark Log -->
+  <div class="card">
+    <div class="section-label">
+      <span>OPERATOR BENCHMARK LOG (AUTO-SAVED)</span>
+      <span>TARGET // CURRENT</span>
+    </div>
+    <div class="bench-grid">
+      <div class="bench-item">
+        <div class="bench-title">5-MILE RUN</div>
+        <div class="bench-target">OBJ: &lt; 40:00</div>
+        <input class="bench-input" type="text" data-bench="run5" placeholder="e.g. 38:45" />
+      </div>
+      <div class="bench-item">
+        <div class="bench-title">12-MILE RUCK (35 LB)</div>
+        <div class="bench-target">OBJ: &lt; 3:00:00</div>
+        <input class="bench-input" type="text" data-bench="ruck12" placeholder="e.g. 2:48:10" />
+      </div>
+      <div class="bench-item">
+        <div class="bench-title">PUSH-UPS (MAX)</div>
+        <div class="bench-target">OBJ: 60+ REPS</div>
+        <input class="bench-input" type="text" data-bench="pushups" placeholder="e.g. 68" />
+      </div>
+      <div class="bench-item">
+        <div class="bench-title">PULL-UPS (STRICT)</div>
+        <div class="bench-target">OBJ: 12–15+ REPS</div>
+        <input class="bench-input" type="text" data-bench="pullups" placeholder="e.g. 14" />
+      </div>
+      <div class="bench-item">
+        <div class="bench-title">ASVAB GT SCORE</div>
+        <div class="bench-target">OBJ: 105+</div>
+        <input class="bench-input" type="text" data-bench="gt" placeholder="e.g. 112" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Task Container -->
+  <div id="app"></div>
+
+  <!-- Reset Action -->
+  <div class="controls">
+    <button class="btn-reset" id="reset-btn">Reset Weekly Cycle</button>
+  </div>
+
+  <script>
+    const days = [
+      { id: "mon", title: "DAY 01 // MON — UPPER + SPEED", items: ["4 rounds: max push-ups, pull-ups/negatives, plank", "3-mi run (4 x 400m hard intervals)"] },
+      { id: "tue", title: "DAY 02 // TUE — BASE RUN + CORE", items: ["3–4 mi conversational run", "3 rounds: sit-ups, flutter kicks, hanging knee raises"] },
+      { id: "wed", title: "DAY 03 // WED — LEGS + PULL-UPS", items: ["Pull-up ladder", "4 rounds: squats, lunges, calf raises + side planks"] },
+      { id: "thu", title: "DAY 04 // THU — TEMPO + PUSH-UPS", items: ["4–5 mi tempo run", "50–100 strict push-up pyramid"] },
+      { id: "fri", title: "DAY 05 // FRI — ACTIVE RECOVERY", items: ["Mobility, stretching, light walk"] },
+      { id: "sat", title: "DAY 06 // SAT — RUCK MARCH", items: ["Build 3–4 mi (20 lb) → 8–10 mi (35 lb) @ ~15 min/mi"] },
+      { id: "sun", title: "DAY 07 // SUN — FULL STAND-DOWN", items: ["Sleep 8+ hrs, hydrate, hit protein/carbs"] }
+    ];
+
+    const TASK_KEY = "vanguard_tasks_v1";
+    const BENCH_KEY = "vanguard_bench_v1";
+
+    let taskState = JSON.parse(localStorage.getItem(TASK_KEY) || "{}");
+    const benchState = JSON.parse(localStorage.getItem(BENCH_KEY) || "{}");
+
+    const app = document.getElementById("app");
+    const progressText = document.getElementById("progress-text");
+    const progressFill = document.getElementById("progress-fill");
+    const statusTag = document.getElementById("status-tag");
+
+    function updateProgress() {
+      const total = days.reduce((sum, d) => sum + d.items.length, 0);
+      const completed = Object.values(taskState).filter(Boolean).length;
+      const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+      progressText.textContent = `${pct}% (${completed}/${total})`;
+      progressFill.style.width = `${pct}%`;
+
+      if (pct === 100) {
+        statusTag.textContent = "STATUS: CYCLE COMPLETE";
+        statusTag.style.color = "var(--accent)";
+      } else {
+        statusTag.textContent = "STATUS: ACTIVE";
+        statusTag.style.color = "var(--amber)";
+      }
+    }
+
+    function renderTasks() {
+      app.innerHTML = "";
+      days.forEach((d) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<div class="day">${d.title}</div>`;
+
+        d.items.forEach((text, ii) => {
+          const id = `${d.id}_${ii}`;
+          const lbl = document.createElement("label");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = !!taskState[id];
+
+          const span = document.createElement("span");
+          span.textContent = text;
+          if (cb.checked) span.className = "done";
+
+          cb.onchange = () => {
+            taskState[id] = cb.checked;
+            localStorage.setItem(TASK_KEY, JSON.stringify(taskState));
+            span.className = cb.checked ? "done" : "";
+            updateProgress();
+          };
+
+          lbl.append(cb, span);
+          card.appendChild(lbl);
+        });
+
+        app.appendChild(card);
+      });
+      updateProgress();
+    }
+
+    // Initialize Benchmark Inputs
+    document.querySelectorAll(".bench-input").forEach((input) => {
+      const key = input.dataset.bench;
+      if (benchState[key]) input.value = benchState[key];
+
+      input.addEventListener("input", () => {
+        benchState[key] = input.value;
+        localStorage.setItem(BENCH_KEY, JSON.stringify(benchState));
+      });
+    });
+
+    // Reset Button (clears weekly tasks, keeps benchmark records)
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      if (confirm("Reset all daily tasks for a new training week? (Your Benchmark Log will stay saved.)")) {
+        taskState = {};
+        localStorage.setItem(TASK_KEY, JSON.stringify(taskState));
+        renderTasks();
+      }
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
